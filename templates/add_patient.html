@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Patient{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-8">
+
+            <div class="card shadow-lg border-0 rounded-4">
+
+                <!-- HEADER -->
+                <div class="card-header bg-success text-white text-center">
+                    <h3 class="mb-0">🏥 Add New Patient</h3>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="row">
+
+                            <!-- NAME -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Name</label>
+                                <input type="text" name="name" class="form-control" placeholder="Enter patient name">
+                            </div>
+
+                            <!-- EMAIL (NEW) -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" name="email" class="form-control"
+                                       placeholder="Enter patient email">
+                            </div>
+
+                            <!-- AGE -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Age</label>
+                                <input type="number" name="age" class="form-control" placeholder="Age">
+                            </div>
+
+                            <!-- GENDER -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Gender</label>
+                                <select name="gender" class="form-control">
+                                    <option>Male</option>
+                                    <option>Female</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+
+                            <!-- PHONE -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Phone</label>
+                                <input type="text" name="phone" class="form-control" placeholder="Phone number">
+                            </div>
+
+                            <!-- DISEASE -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Disease</label>
+                                <input type="text" name="disease" class="form-control" placeholder="Disease name">
+                            </div>
+
+                            <!-- BLOOD GROUP -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Blood Group</label>
+                                <select name="blood_group" class="form-control">
+                                    <option>A+</option>
+                                    <option>A-</option>
+                                    <option>B+</option>
+                                    <option>B-</option>
+                                    <option>O+</option>
+                                    <option>O-</option>
+                                    <option>AB+</option>
+                                    <option>AB-</option>
+                                </select>
+                            </div>
+
+                            <!-- EMERGENCY CONTACT -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Emergency Contact</label>
+                                <input type="text" name="emergency_contact" class="form-control"
+                                       placeholder="Emergency number">
+                            </div>
+
+                            <!-- IMAGE -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Patient Image</label>
+                                <input type="file" name="image" class="form-control">
+                            </div>
+
+                            <!-- ADDRESS -->
+                            <div class="col-12 mb-3">
+                                <label class="form-label">Address</label>
+                                <textarea name="address" class="form-control" rows="2"
+                                    placeholder="Full address"></textarea>
+                            </div>
+
+                            <!-- ADMISSION REASON -->
+                            <div class="col-12 mb-3">
+                                <label class="form-label">Admission Reason</label>
+                                <input type="text" name="admission_reason" class="form-control"
+                                    placeholder="Why patient is admitted?">
+                            </div>
+
+                        </div>
+
+                        <!-- ADMITTED -->
+                        <div class="form-check mb-3">
+                            <input type="checkbox" name="admitted"
+                                   class="form-check-input"
+                                   value="True">
+
+                            <label class="form-check-label fw-bold text-danger">
+                                Admitted (Check if patient is in hospital)
+                            </label>
+                        </div>
+
+                        <!-- BUTTON -->
+                        <div class="text-center">
+
+                            <button type="submit" class="btn btn-success px-5">
+                                💾 Save Patient
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

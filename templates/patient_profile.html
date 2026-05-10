@@ -1,0 +1,319 @@
+{% extends 'base.html' %}
+
+{% block title %}Patient Profile{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <!-- BACK BUTTON -->
+    <div class="mb-3">
+        <a href="{% url 'patient_list' %}" class="btn btn-outline-secondary rounded-pill px-4">
+            ⬅ Back to Patients
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-10">
+
+            <!-- MAIN CARD -->
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+
+                <!-- HEADER -->
+                <div class="bg-primary text-white text-center py-4">
+                    <h3 class="mb-0 fw-bold">👤 Patient Profile</h3>
+                    <small class="opacity-75">Complete medical overview</small>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="row g-4">
+
+                        <!-- LEFT SIDE -->
+                        <div class="col-md-4 text-center">
+
+                            {% if patient.image %}
+                                <img src="{{ patient.image.url }}"
+                                     class="rounded-circle shadow-lg border border-3 border-light"
+                                     width="140" height="140"
+                                     style="object-fit:cover;">
+                            {% else %}
+                                <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto shadow"
+                                     style="width:140px; height:140px;">
+                                    No Image
+                                </div>
+                            {% endif %}
+
+                            <h4 class="mt-3 fw-bold">{{ patient.name }}</h4>
+
+                            <p class="text-muted mb-2">
+                                {{ patient.gender }} • {{ patient.age }} years
+                            </p>
+
+                            {% if patient.admitted %}
+                                <span class="badge bg-success px-3 py-2 rounded-pill">
+                                    🏥 Admitted
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary px-3 py-2 rounded-pill">
+                                    OPD
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                        <!-- RIGHT SIDE -->
+                        <div class="col-md-8">
+
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+                                    <div class="p-3 border rounded-3 bg-light">
+                                        <small class="text-muted">Phone</small>
+                                        <div class="fw-semibold">{{ patient.phone }}</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="p-3 border rounded-3 bg-light">
+                                        <small class="text-muted">Email</small>
+                                        <div class="fw-semibold">{{ patient.email }}</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="p-3 border rounded-3 bg-light">
+                                        <small class="text-muted">Address</small>
+                                        <div class="fw-semibold">{{ patient.address }}</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="p-3 border rounded-3 bg-light text-center">
+                                        <small class="text-muted">Blood Group</small>
+                                        <div>
+                                            <span class="badge bg-info text-dark px-3 py-2 rounded-pill">
+                                                {{ patient.blood_group }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-8">
+                                    <div class="p-3 border rounded-3 bg-light">
+                                        <small class="text-muted">Disease</small>
+                                        <div class="fw-semibold">{{ patient.disease }}</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="p-3 border rounded-3 bg-light">
+                                        <small class="text-muted">Emergency Contact</small>
+                                        <div class="fw-semibold">{{ patient.emergency_contact }}</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="p-3 border rounded-3 bg-light">
+                                        <small class="text-muted">Admission Reason</small>
+                                        <div class="fw-semibold">{{ patient.admission_reason }}</div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ================= PRESCRIPTIONS ================= -->
+                    <hr class="my-4">
+
+                    <h5 class="fw-bold text-primary">💊 Prescriptions</h5>
+
+                    {% if patient.prescription_set.all %}
+
+                        <div class="table-responsive mt-3">
+
+                            <table class="table table-hover align-middle">
+
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Doctor</th>
+                                        <th>Medicine</th>
+                                        <th>Dosage</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    {% for p in patient.prescription_set.all %}
+                                    <tr>
+                                        <td>Dr. {{ p.doctor.name }}</td>
+                                        <td><span class="badge bg-primary">{{ p.medicine }}</span></td>
+                                        <td>{{ p.dosage }}</td>
+                                        <td class="text-muted">{{ p.date }}</td>
+                                    </tr>
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    {% else %}
+                        <p class="text-muted">No prescriptions found.</p>
+                    {% endif %}
+
+                    <!-- ================= REPORTS ================= -->
+                    <hr class="my-4">
+
+                    <h5 class="fw-bold text-success">📊 Reports</h5>
+
+                    {% if patient.report_set.all %}
+
+                        <div class="table-responsive mt-3">
+
+                            <table class="table table-hover align-middle">
+
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Doctor</th>
+                                        <th>Type</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    {% for r in patient.report_set.all %}
+                                    <tr>
+                                        <td>Dr. {{ r.doctor.name }}</td>
+                                        <td>{{ r.report_type }}</td>
+                                        <td>
+                                            {% if r.status == "Completed" %}
+                                                <span class="badge bg-success">Completed</span>
+                                            {% elif r.status == "Pending" %}
+                                                <span class="badge bg-warning text-dark">Pending</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ r.status }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-muted">{{ r.date }}</td>
+                                    </tr>
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    {% else %}
+                        <p class="text-muted">No reports found.</p>
+                    {% endif %}
+
+                    <!-- ================= BILLING (ADDED ONLY) ================= -->
+                    <hr class="my-4">
+
+                    <h5 class="fw-bold text-danger">💰 Billing</h5>
+
+                    {% if patient.billing_set.all %}
+
+                        <div class="table-responsive mt-3">
+
+                            <table class="table table-hover align-middle">
+
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Doctor</th>
+                                        <th>Amount</th>
+                                        <th>Discount</th>
+                                        <th>Final Amount</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    {% for b in patient.billing_set.all %}
+                                    <tr>
+
+                                        <td>Dr. {{ b.doctor.name }}</td>
+
+                                        <td>₹ {{ b.amount }}</td>
+
+                                        <td>₹ {{ b.discount }}</td>
+
+                                        <td class="fw-bold text-primary">
+                                            ₹ {{ b.amount|add:"-"|add:b.discount }}
+                                        </td>
+
+                                        <td>
+                                            {% if b.payment_status == "Paid" %}
+                                                <span class="badge bg-success px-3 py-2">Paid</span>
+                                            {% elif b.payment_status == "Pending" %}
+                                                <span class="badge bg-warning text-dark px-3 py-2">Pending</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary px-3 py-2">
+                                                    {{ b.payment_status }}
+                                                </span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td class="text-muted">
+                                            {{ b.billing_date|date:"d M Y, h:i A" }}
+                                        </td>
+
+                                    </tr>
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    {% else %}
+                        <p class="text-muted">No billing records found.</p>
+                    {% endif %}
+
+                    <!-- ACTION BUTTONS -->
+                    <div class="text-center mt-4">
+
+                        <a href="{% url 'edit_patient' patient.id %}"
+                           class="btn btn-warning px-4 rounded-pill">
+
+                            ✏️ Edit Profile
+
+                        </a>
+
+                        <a href="{% url 'toggle_admission' patient.id %}"
+                           class="btn btn-outline-primary px-4 rounded-pill">
+
+                            {% if patient.admitted %}
+                                Discharge Patient
+                            {% else %}
+                                Admit Patient
+                            {% endif %}
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

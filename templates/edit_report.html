@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Report{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold">✏️ Edit Report</h2>
+            <p class="text-muted mb-0">
+                Update medical report details
+            </p>
+        </div>
+
+        <a href="{% url 'report_list' %}"
+           class="btn btn-secondary shadow-sm">
+
+            ← Back
+
+        </a>
+
+    </div>
+
+    <!-- CARD -->
+    <div class="card border-0 shadow-lg rounded-4">
+
+        <div class="card-header bg-warning text-dark py-3 rounded-top-4">
+
+            <h4 class="mb-0 text-center">
+                📊 Update Report
+            </h4>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                <div class="row">
+
+                    <!-- PATIENT -->
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label fw-bold">
+                            👤 Patient
+                        </label>
+
+                        <select name="patient"
+                                class="form-select"
+                                required>
+
+                            {% for patient in patients %}
+
+                                <option value="{{ patient.id }}"
+                                    {% if report.patient.id == patient.id %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ patient.name }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <!-- DOCTOR -->
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label fw-bold">
+                            👨‍⚕️ Doctor
+                        </label>
+
+                        <select name="doctor"
+                                class="form-select"
+                                required>
+
+                            {% for doctor in doctors %}
+
+                                <option value="{{ doctor.id }}"
+                                    {% if report.doctor.id == doctor.id %}
+                                        selected
+                                    {% endif %}>
+
+                                    Dr. {{ doctor.name }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <!-- REPORT TYPE -->
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label fw-bold">
+                            📄 Report Type
+                        </label>
+
+                        <input type="text"
+                               name="report_type"
+                               value="{{ report.report_type }}"
+                               class="form-control"
+                               required>
+
+                    </div>
+
+                    <!-- STATUS -->
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label fw-bold">
+                            📌 Status
+                        </label>
+
+                        <select name="status"
+                                class="form-select">
+
+                            <option value="Pending"
+                                {% if report.status == "Pending" %}
+                                    selected
+                                {% endif %}>
+
+                                Pending
+
+                            </option>
+
+                            <option value="Completed"
+                                {% if report.status == "Completed" %}
+                                    selected
+                                {% endif %}>
+
+                                Completed
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- DESCRIPTION -->
+                    <div class="col-12 mb-3">
+
+                        <label class="form-label fw-bold">
+                            📝 Description
+                        </label>
+
+                        <textarea name="description"
+                                  rows="5"
+                                  class="form-control"
+                                  required>{{ report.description }}</textarea>
+
+                    </div>
+
+                </div>
+
+                <!-- BUTTON -->
+                <div class="text-end mt-4">
+
+                    <button type="submit"
+                            class="btn btn-warning px-5 shadow-sm">
+
+                        💾 Update Report
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

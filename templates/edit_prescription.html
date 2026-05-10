@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Prescription{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold">✏️ Edit Prescription</h2>
+            <p class="text-muted mb-0">
+                Update prescription details
+            </p>
+        </div>
+
+        <a href="{% url 'prescription_list' %}"
+           class="btn btn-secondary shadow-sm">
+
+            ← Back
+
+        </a>
+
+    </div>
+
+    <!-- CARD -->
+    <div class="card border-0 shadow-lg rounded-4">
+
+        <!-- CARD HEADER -->
+        <div class="card-header bg-warning text-dark py-3 rounded-top-4">
+
+            <h4 class="mb-0 text-center">
+                💊 Prescription Information
+            </h4>
+
+        </div>
+
+        <!-- CARD BODY -->
+        <div class="card-body p-4">
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                <div class="row">
+
+                    <!-- PATIENT -->
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label fw-bold">
+                            👤 Patient
+                        </label>
+
+                        <select name="patient"
+                                class="form-select"
+                                required>
+
+                            {% for patient in patients %}
+
+                                <option value="{{ patient.id }}"
+                                    {% if prescription.patient and prescription.patient.id == patient.id %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ patient.name }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <!-- DOCTOR -->
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label fw-bold">
+                            👨‍⚕️ Doctor
+                        </label>
+
+                        <select name="doctor"
+                                class="form-select"
+                                required>
+
+                            {% for doctor in doctors %}
+
+                                <option value="{{ doctor.id }}"
+                                    {% if prescription.doctor and prescription.doctor.id == doctor.id %}
+                                        selected
+                                    {% endif %}>
+
+                                    Dr. {{ doctor.name }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <!-- MEDICINE -->
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label fw-bold">
+                            💊 Medicine
+                        </label>
+
+                        <input type="text"
+                               name="medicine"
+                               value="{{ prescription.medicine }}"
+                               class="form-control"
+                               placeholder="Enter medicine name"
+                               required>
+
+                    </div>
+
+                    <!-- DOSAGE -->
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label fw-bold">
+                            📝 Dosage
+                        </label>
+
+                        <input type="text"
+                               name="dosage"
+                               value="{{ prescription.dosage }}"
+                               class="form-control"
+                               placeholder="Example: 1 tablet twice daily"
+                               required>
+
+                    </div>
+
+                    <!-- DATE (ADDED) -->
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label fw-bold">
+                            📅 Date
+                        </label>
+
+                        <input type="date"
+                               name="date"
+                               value="{{ prescription.date|date:'Y-m-d' }}"
+                               class="form-control"
+                               required>
+
+                    </div>
+
+                    <!-- NOTES -->
+                    <div class="col-12 mb-3">
+
+                        <label class="form-label fw-bold">
+                            📄 Notes
+                        </label>
+
+                        <textarea name="notes"
+                                  rows="4"
+                                  class="form-control"
+                                  placeholder="Additional prescription notes...">{{ prescription.notes }}</textarea>
+
+                    </div>
+
+                </div>
+
+                <!-- BUTTONS -->
+                <div class="d-flex justify-content-between mt-4">
+
+                    <a href="{% url 'prescription_list' %}"
+                       class="btn btn-outline-secondary px-4">
+
+                        Cancel
+
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-warning px-5 shadow-sm">
+
+                        💾 Update Prescription
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

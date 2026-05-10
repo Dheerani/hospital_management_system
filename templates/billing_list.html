@@ -1,0 +1,415 @@
+{% extends 'base.html' %}
+
+{% block title %}Billing — MediCore HMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Hero ── */
+    .billing-hero {
+        background: linear-gradient(135deg, #071c2e 0%, #0b2a44 100%);
+        border-radius: var(--radius-lg);
+        padding: 28px 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 28px;
+        position: relative;
+        overflow: hidden;
+    }
+    .billing-hero::before {
+        content: '💰';
+        position: absolute;
+        right: 120px; top: 50%;
+        transform: translateY(-50%);
+        font-size: 100px;
+        opacity: .06;
+        pointer-events: none;
+        line-height: 1;
+    }
+    .billing-hero-title {
+        font-family: var(--font-display);
+        font-size: 28px;
+        color: #fff;
+        margin: 0 0 4px;
+        line-height: 1.2;
+    }
+    .billing-hero-sub {
+        font-size: 13px;
+        color: var(--text-sidebar);
+        margin: 0;
+    }
+
+    /* ── Table card ── */
+    .table-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+    }
+    .table-card-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        background: #fafcff;
+    }
+    .table-card-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .table-card-title i { color: var(--primary); }
+    .row-count {
+        font-size: 12px;
+        color: var(--text-muted);
+        background: #f1f5fb;
+        border-radius: 99px;
+        padding: 3px 10px;
+        font-weight: 600;
+    }
+
+    /* Search */
+    .search-box { position: relative; max-width: 300px; width: 100%; }
+    .search-box i {
+        position: absolute; left: 11px; top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted); font-size: 14px; pointer-events: none;
+    }
+    .search-box input {
+        width: 100%;
+        padding: 8px 13px 8px 34px;
+        font-family: var(--font-ui);
+        font-size: 13px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: #fff;
+        color: var(--text-primary);
+        transition: var(--transition);
+    }
+    .search-box input:focus {
+        outline: none;
+        border-color: var(--primary-light);
+        box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+
+    /* ── Billing table ── */
+    .bill-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    .bill-table thead th {
+        background: #f1f5fb;
+        color: var(--text-muted);
+        font-size: 11px; font-weight: 700;
+        letter-spacing: .09em;
+        text-transform: uppercase;
+        padding: 13px 16px;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+    }
+    .bill-table tbody tr { transition: var(--transition); }
+    .bill-table tbody tr:hover { background: #f6f9fd; }
+    .bill-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #f0f3f8;
+        vertical-align: middle;
+        font-size: 13.5px;
+        color: var(--text-primary);
+    }
+    .bill-table tbody tr:last-child td { border-bottom: none; }
+
+    /* Person cell (patient / doctor) */
+    .person-dot {
+        width: 32px; height: 32px;
+        border-radius: 9px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 13px; font-weight: 700; color: #fff;
+        flex-shrink: 0;
+    }
+    .person-dot.patient-dot { background: linear-gradient(135deg, var(--primary), var(--primary-light)); }
+    .person-dot.doctor-dot  { background: linear-gradient(135deg, #0a7a5e, #00c8a0); }
+    .person-cell { display: flex; align-items: center; gap: 9px; }
+    .person-name { font-weight: 600; font-size: 13.5px; line-height: 1.2; }
+    .person-sub  { font-size: 11px; color: var(--text-muted); }
+
+    /* Amount cell */
+    .amount-cell {
+        display: flex; flex-direction: column; gap: 2px;
+    }
+    .amount-value {
+        font-size: 15px; font-weight: 700;
+        color: var(--primary);
+        letter-spacing: -.01em;
+    }
+    .amount-label { font-size: 11px; color: var(--text-muted); }
+
+    /* Date cell */
+    .date-cell {
+        display: flex; align-items: center; gap: 6px;
+        font-size: 13px; color: var(--text-muted);
+    }
+    .date-cell i { font-size: 12px; }
+
+    /* Notes */
+    .notes-cell {
+        font-size: 12.5px;
+        color: var(--text-muted);
+        max-width: 160px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Status badges */
+    .status-paid {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: #d4f5ec; color: #0a7a5e;
+        border-radius: 99px; font-size: 12px; font-weight: 600;
+        padding: 5px 12px;
+    }
+    .status-pending {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: #fff3d8; color: #a0690a;
+        border-radius: 99px; font-size: 12px; font-weight: 600;
+        padding: 5px 12px;
+    }
+    .status-other {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: #eef2f7; color: #4a5568;
+        border-radius: 99px; font-size: 12px; font-weight: 600;
+        padding: 5px 12px;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .dot-green { background: #00c8a0; box-shadow: 0 0 0 2px #00c8a033; }
+    .dot-amber { background: #f5a623; }
+    .dot-grey  { background: #99aab5; }
+
+    /* Action buttons */
+    .action-btn {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 5px 10px;
+        border-radius: var(--radius-sm);
+        font-size: 12px; font-weight: 600;
+        text-decoration: none;
+        transition: var(--transition);
+        border: 1px solid transparent;
+        white-space: nowrap;
+    }
+    .action-btn i { font-size: 12px; }
+    .action-btn-view     { background:#eff6ff; color:var(--primary); border-color:#bfdbfe; }
+    .action-btn-view:hover     { background:#bfdbfe; color:#0a4a7a; transform:translateY(-1px); }
+    .action-btn-edit     { background:#fff7e6; color:#a0690a; border-color:#fde8a0; }
+    .action-btn-edit:hover     { background:#fde8a0; color:#7a4f00; transform:translateY(-1px); }
+    .action-btn-download { background:#d4f5ec; color:#0a7a5e; border-color:#9fe7d0; }
+    .action-btn-download:hover { background:#9fe7d0; color:#065c45; transform:translateY(-1px); }
+    .action-btn-delete   { background:#fef2f2; color:#b02020; border-color:#f9c9c9; }
+    .action-btn-delete:hover   { background:#f9c9c9; color:#7a1010; transform:translateY(-1px); }
+    .actions-row { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+
+    /* Empty state */
+    .empty-state { padding:60px 20px; text-align:center; }
+    .empty-icon {
+        width:72px; height:72px;
+        background:#f1f5fb; border-radius:50%;
+        display:flex; align-items:center; justify-content:center;
+        font-size:32px; margin:0 auto 16px;
+    }
+    .empty-title { font-weight:700; font-size:16px; color:var(--text-primary); margin-bottom:6px; }
+    .empty-sub   { font-size:13px; color:var(--text-muted); }
+
+    @media (max-width:768px) {
+        .billing-hero { flex-direction:column; align-items:flex-start; }
+        .table-card-header { flex-direction:column; align-items:flex-start; }
+        .search-box { max-width:100%; }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- ─── Hero ──────────────────────────────────────────── -->
+<div class="billing-hero">
+    <div>
+        <h1 class="billing-hero-title">Billing Management</h1>
+        <p class="billing-hero-sub">Track invoices, payments and all billing records</p>
+    </div>
+    <a href="{% url 'add_billing' %}" class="btn-hms btn-hms-accent" style="flex-shrink:0;">
+        <i class="bi bi-plus-circle-fill"></i>
+        New Invoice
+    </a>
+</div>
+
+<!-- ─── Table Card ────────────────────────────────────── -->
+<div class="table-card">
+
+    <div class="table-card-header">
+        <h4 class="table-card-title">
+            <i class="bi bi-cash-stack"></i>
+            Billing Records
+            <span class="row-count" id="visibleCount">{{ billings|length }}</span>
+        </h4>
+
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="text" id="billingSearch" placeholder="Search patient, doctor, status…">
+        </div>
+    </div>
+
+    <div style="overflow-x:auto;">
+        <table class="bill-table" id="billingTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Notes</th>
+                    <th style="text-align:center;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for billing in billings %}
+                <tr class="billing-row">
+
+                    <!-- Row number -->
+                    <td style="color:var(--text-muted); font-size:12px; width:40px;">{{ forloop.counter }}</td>
+
+                    <!-- Patient -->
+                    <td>
+                        <div class="person-cell">
+                            <div class="person-dot patient-dot">{{ billing.patient.name|slice:":1"|upper }}</div>
+                            <div>
+                                <div class="person-name">{{ billing.patient.name }}</div>
+                                <div class="person-sub">Patient</div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Doctor -->
+                    <td>
+                        <div class="person-cell">
+                            <div class="person-dot doctor-dot">{{ billing.doctor.name|slice:":1"|upper }}</div>
+                            <div>
+                                <div class="person-name">Dr. {{ billing.doctor.name }}</div>
+                                <div class="person-sub">{{ billing.doctor.specialization }}</div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Amount -->
+                    <td>
+                        <div class="amount-cell">
+                            <span class="amount-value">₹ {{ billing.final_amount }}</span>
+                            <span class="amount-label">Final Amount</span>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        {% if billing.payment_status == "Paid" %}
+                            <span class="status-paid">
+                                <span class="status-dot dot-green"></span>
+                                Paid
+                            </span>
+                        {% elif billing.payment_status == "Pending" %}
+                            <span class="status-pending">
+                                <span class="status-dot dot-amber"></span>
+                                Pending
+                            </span>
+                        {% else %}
+                            <span class="status-other">
+                                <span class="status-dot dot-grey"></span>
+                                {{ billing.payment_status }}
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <div class="date-cell">
+                            <i class="bi bi-calendar3"></i>
+                            {{ billing.billing_date|date:"d M Y, h:i A" }}
+                        </div>
+                    </td>
+
+                    <!-- Notes -->
+                    <td>
+                        <span class="notes-cell" title="{{ billing.notes }}">
+                            {{ billing.notes|default:"—" }}
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td>
+                        <div class="actions-row">
+                            <a href="{% url 'view_billing' billing.id %}" class="action-btn action-btn-view">
+                                <i class="bi bi-eye-fill"></i> View
+                            </a>
+                            <a href="{% url 'edit_billing' billing.id %}" class="action-btn action-btn-edit">
+                                <i class="bi bi-pencil-square"></i> Edit
+                            </a>
+                            <a href="{% url 'download_billing' billing.id %}" class="action-btn action-btn-download">
+                                <i class="bi bi-download"></i> PDF
+                            </a>
+                            <a href="{% url 'delete_billing' billing.id %}" class="action-btn action-btn-delete"
+                               onclick="return confirm('Delete billing record for {{ billing.patient.name }}?')">
+                                <i class="bi bi-trash3-fill"></i> Delete
+                            </a>
+                        </div>
+                    </td>
+
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <div class="empty-icon">💰</div>
+                            <p class="empty-title">No billing records yet</p>
+                            <p class="empty-sub">Create your first invoice to get started.</p>
+                            <a href="{% url 'add_billing' %}" class="btn-hms btn-hms-primary" style="margin-top:12px;">
+                                <i class="bi bi-plus-circle-fill"></i> New Invoice
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+(function () {
+    const input      = document.getElementById('billingSearch');
+    const rows       = document.querySelectorAll('.billing-row');
+    const countBadge = document.getElementById('visibleCount');
+
+    input.addEventListener('input', function () {
+        const q = this.value.toLowerCase().trim();
+        let visible = 0;
+
+        rows.forEach(function (row) {
+            const match = row.innerText.toLowerCase().includes(q);
+            row.style.display = match ? '' : 'none';
+            if (match) visible++;
+        });
+
+        if (countBadge) countBadge.textContent = visible;
+    });
+})();
+</script>
+{% endblock %}

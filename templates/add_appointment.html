@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Appointment{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-8">
+
+            <div class="card shadow-lg border-0 rounded-4">
+
+                <div class="card-header bg-primary text-white text-center py-3">
+                    <h3 class="mb-0">📅 Add New Appointment</h3>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <form method="post">
+
+                        {% csrf_token %}
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">👤 Select Patient</label>
+
+                                <select name="patient" class="form-select" required>
+                                    <option value="">Choose Patient</option>
+                                    {% for p in patients %}
+                                        <option value="{{ p.id }}">{{ p.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">👨‍⚕️ Select Doctor</label>
+
+                                <select name="doctor" class="form-select" required>
+                                    <option value="">Choose Doctor</option>
+                                    {% for d in doctors %}
+                                        <option value="{{ d.id }}">Dr. {{ d.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">📅 Date</label>
+                                <input type="date" name="date" class="form-control" required>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">⏰ Time</label>
+                                <input type="time" name="time" class="form-control" required>
+                            </div>
+
+                            <div class="col-12 mb-3">
+                                <label class="form-label fw-bold">📝 Reason</label>
+                                <textarea name="reason" class="form-control" rows="4"></textarea>
+                            </div>
+
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-3">
+
+                            <a href="{% url 'appointment_list' %}" class="btn btn-secondary px-4">
+                                ← Back
+                            </a>
+
+                            <button type="submit" class="btn btn-success px-5">
+                                💾 Save Appointment
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

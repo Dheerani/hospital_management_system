@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Prescription{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-8">
+
+            <div class="card shadow-lg border-0 rounded-4">
+
+                <!-- HEADER -->
+                <div class="card-header bg-primary text-white text-center py-3">
+                    <h3 class="mb-0">💊 Add Prescription</h3>
+                </div>
+
+                <!-- BODY -->
+                <div class="card-body p-4">
+
+                    <form method="post">
+
+                        {% csrf_token %}
+
+                        <div class="row">
+
+                            <!-- PATIENT -->
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label fw-bold">
+                                    👤 Patient
+                                </label>
+
+                                <select name="patient"
+                                        class="form-select"
+                                        required>
+
+                                    <option value="">
+                                        Select Patient
+                                    </option>
+
+                                    {% for p in patients %}
+                                        <option value="{{ p.id }}">
+                                            {{ p.name }}
+                                        </option>
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+                            <!-- DOCTOR -->
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label fw-bold">
+                                    👨‍⚕️ Doctor
+                                </label>
+
+                                <select name="doctor"
+                                        class="form-select"
+                                        required>
+
+                                    <option value="">
+                                        Select Doctor
+                                    </option>
+
+                                    {% for d in doctors %}
+                                        <option value="{{ d.id }}">
+                                            Dr. {{ d.name }}
+                                        </option>
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+                            <!-- MEDICINE -->
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label fw-bold">
+                                    💊 Medicine
+                                </label>
+
+                                <input type="text"
+                                       name="medicine"
+                                       class="form-control"
+                                       placeholder="Medicine name"
+                                       required>
+
+                            </div>
+
+                            <!-- DOSAGE -->
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label fw-bold">
+                                    🕒 Dosage
+                                </label>
+
+                                <input type="text"
+                                       name="dosage"
+                                       class="form-control"
+                                       placeholder="e.g. 1 tablet twice daily"
+                                       required>
+
+                            </div>
+
+                            <!-- INSTRUCTIONS -->
+                            <div class="col-12 mb-3">
+
+                                <label class="form-label fw-bold">
+                                    📝 Instructions
+                                </label>
+
+                                <textarea name="instructions"
+                                          rows="4"
+                                          class="form-control"
+                                          placeholder="Special instructions..."></textarea>
+
+                            </div>
+
+                        </div>
+
+                        <!-- BUTTONS -->
+                        <div class="d-flex justify-content-between mt-3">
+
+                            <a href="{% url 'prescription_list' %}"
+                               class="btn btn-secondary px-4">
+
+                                ← Back
+
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-success px-5">
+
+                                💾 Save Prescription
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

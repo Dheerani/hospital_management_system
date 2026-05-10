@@ -1,0 +1,472 @@
+{% extends 'base.html' %}
+
+{% block title %}Doctors — MediCore HMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Page-level overrides ── */
+    .doctor-hero {
+        background: linear-gradient(135deg, var(--bg-sidebar) 0%, var(--bg-sidebar-2) 100%);
+        border-radius: var(--radius-lg);
+        padding: 28px 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 28px;
+        position: relative;
+        overflow: hidden;
+    }
+    .doctor-hero::before {
+        content: '👨‍⚕️';
+        position: absolute;
+        right: 120px; top: 50%;
+        transform: translateY(-50%);
+        font-size: 100px;
+        opacity: .06;
+        pointer-events: none;
+        line-height: 1;
+    }
+    .doctor-hero-title {
+        font-family: var(--font-display);
+        font-size: 28px;
+        color: #fff;
+        margin: 0 0 4px;
+        line-height: 1.2;
+    }
+    .doctor-hero-sub {
+        font-size: 13px;
+        color: var(--text-sidebar);
+        margin: 0;
+    }
+
+    /* ── Stat strip ── */
+    .stat-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+    .stat-strip-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 18px 20px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+    }
+    .stat-strip-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-md);
+    }
+    .stat-strip-icon {
+        width: 48px; height: 48px;
+        border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+    .stat-strip-icon.blue   { background: #dceeff; }
+    .stat-strip-icon.green  { background: #d4f5ec; }
+    .stat-strip-icon.amber  { background: #fff3d8; }
+    .stat-strip-label { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-bottom: 2px; }
+    .stat-strip-value { font-size: 24px; font-weight: 700; color: var(--text-primary); line-height: 1; }
+
+    /* ── Table card ── */
+    .table-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+    }
+    .table-card-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        background: #fafcff;
+    }
+    .table-card-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .table-card-title i { color: var(--primary); }
+
+    /* Search box */
+    .search-box {
+        position: relative;
+        max-width: 280px;
+        width: 100%;
+    }
+    .search-box i {
+        position: absolute;
+        left: 11px; top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        font-size: 14px;
+        pointer-events: none;
+    }
+    .search-box input {
+        width: 100%;
+        padding: 8px 13px 8px 34px;
+        font-family: var(--font-ui);
+        font-size: 13px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: #fff;
+        color: var(--text-primary);
+        transition: var(--transition);
+    }
+    .search-box input:focus {
+        outline: none;
+        border-color: var(--primary-light);
+        box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+
+    /* ── Doctor table ── */
+    .doc-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    .doc-table thead th {
+        background: #f1f5fb;
+        color: var(--text-muted);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .09em;
+        text-transform: uppercase;
+        padding: 13px 16px;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+    }
+    .doc-table tbody tr {
+        transition: var(--transition);
+    }
+    .doc-table tbody tr:hover { background: #f6f9fd; }
+    .doc-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #f0f3f8;
+        vertical-align: middle;
+        font-size: 13.5px;
+        color: var(--text-primary);
+    }
+    .doc-table tbody tr:last-child td { border-bottom: none; }
+
+    /* Doctor avatar + name cell */
+    .doc-avatar {
+        width: 44px; height: 44px;
+        border-radius: 12px;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+    .doc-avatar-placeholder {
+        width: 44px; height: 44px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        display: flex; align-items: center; justify-content: center;
+        font-size: 17px; font-weight: 700; color: #fff;
+        flex-shrink: 0;
+        box-shadow: 0 3px 10px var(--primary-glow);
+    }
+    .doc-name { font-weight: 700; font-size: 14px; color: var(--text-primary); margin: 0 0 2px; }
+    .doc-email { font-size: 12px; color: var(--text-muted); }
+
+    /* Spec badge */
+    .spec-badge {
+        display: inline-flex; align-items: center; gap: 5px;
+        background: #eff6ff;
+        color: var(--primary);
+        border: 1px solid #bfdbfe;
+        border-radius: 99px;
+        font-size: 12px; font-weight: 600;
+        padding: 4px 11px;
+        white-space: nowrap;
+    }
+    .spec-badge i { font-size: 11px; }
+
+    /* Experience badge */
+    .exp-badge {
+        display: inline-flex; align-items: center; gap: 5px;
+        background: #d4f5ec;
+        color: #0a7a5e;
+        border-radius: 99px;
+        font-size: 12px; font-weight: 600;
+        padding: 4px 11px;
+    }
+
+    /* Contact cell */
+    .contact-line {
+        display: flex; align-items: center; gap: 6px;
+        font-size: 13px; color: var(--text-primary);
+        margin-bottom: 3px;
+    }
+    .contact-line i { font-size: 12px; color: var(--text-muted); }
+    .contact-line:last-child { margin-bottom: 0; }
+
+    /* Action buttons */
+    .action-btn {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 6px 12px;
+        border-radius: var(--radius-sm);
+        font-size: 12.5px; font-weight: 600;
+        text-decoration: none;
+        transition: var(--transition);
+        border: 1px solid transparent;
+        white-space: nowrap;
+    }
+    .action-btn i { font-size: 13px; }
+    .action-btn-edit {
+        background: #fff7e6;
+        color: #a0690a;
+        border-color: #fde8a0;
+    }
+    .action-btn-edit:hover {
+        background: #fde8a0;
+        color: #7a4f00;
+        transform: translateY(-1px);
+    }
+    .action-btn-delete {
+        background: #fef2f2;
+        color: #b02020;
+        border-color: #f9c9c9;
+    }
+    .action-btn-delete:hover {
+        background: #f9c9c9;
+        color: #7a1010;
+        transform: translateY(-1px);
+    }
+
+    /* Empty state */
+    .empty-state {
+        padding: 60px 20px;
+        text-align: center;
+    }
+    .empty-icon {
+        width: 72px; height: 72px;
+        background: #f1f5fb;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 32px;
+        margin: 0 auto 16px;
+    }
+    .empty-title { font-weight: 700; font-size: 16px; color: var(--text-primary); margin-bottom: 6px; }
+    .empty-sub { font-size: 13px; color: var(--text-muted); }
+
+    /* Table counter */
+    .row-count {
+        font-size: 12px;
+        color: var(--text-muted);
+        background: #f1f5fb;
+        border-radius: 99px;
+        padding: 3px 10px;
+        font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+        .stat-strip { grid-template-columns: 1fr; }
+        .doctor-hero { flex-direction: column; align-items: flex-start; }
+        .table-card-header { flex-direction: column; align-items: flex-start; }
+        .search-box { max-width: 100%; }
+        .doc-table td, .doc-table th { padding: 10px 12px; }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- ─── Hero Header ─────────────────────────────────── -->
+<div class="doctor-hero">
+    <div>
+        <h1 class="doctor-hero-title">Doctors Directory</h1>
+        <p class="doctor-hero-sub">View, manage, and organise your medical staff</p>
+    </div>
+    <a href="{% url 'add_doctor' %}" class="btn-hms btn-hms-accent" style="flex-shrink:0;">
+        <i class="bi bi-plus-circle-fill"></i>
+        Add Doctor
+    </a>
+</div>
+
+<!-- ─── Stat Strip ──────────────────────────────────── -->
+<div class="stat-strip">
+
+    <div class="stat-strip-card">
+        <div class="stat-strip-icon blue">
+            <i class="bi bi-person-badge-fill" style="color:var(--primary)"></i>
+        </div>
+        <div>
+            <div class="stat-strip-label">Total Doctors</div>
+            <div class="stat-strip-value" id="totalCount">{{ doctors|length }}</div>
+        </div>
+    </div>
+
+    <div class="stat-strip-card">
+        <div class="stat-strip-icon green">
+            <i class="bi bi-heart-pulse-fill" style="color:#0a7a5e"></i>
+        </div>
+        <div>
+            <div class="stat-strip-label">Specialists</div>
+            <div class="stat-strip-value">{{ doctors|length }}</div>
+        </div>
+    </div>
+
+    <div class="stat-strip-card">
+        <div class="stat-strip-icon amber">
+            <i class="bi bi-award-fill" style="color:#a0690a"></i>
+        </div>
+        <div>
+            <div class="stat-strip-label">Staff Grade</div>
+            <div class="stat-strip-value" style="font-size:16px; padding-top:4px;">Expert</div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ─── Table Card ──────────────────────────────────── -->
+<div class="table-card">
+
+    <!-- Header -->
+    <div class="table-card-header">
+        <h4 class="table-card-title">
+            <i class="bi bi-person-badge-fill"></i>
+            Doctors Records
+            <span class="row-count" id="visibleCount">{{ doctors|length }}</span>
+        </h4>
+
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="text" id="doctorSearch" placeholder="Search by name, specialization…">
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div style="overflow-x:auto;">
+        <table class="doc-table" id="doctorTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Doctor</th>
+                    <th>Specialization</th>
+                    <th>Contact</th>
+                    <th>Experience</th>
+                    <th style="text-align:center;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in doctors %}
+                <tr>
+
+                    <!-- Row number -->
+                    <td style="color:var(--text-muted); font-size:12px; width:40px;">{{ forloop.counter }}</td>
+
+                    <!-- Doctor info -->
+                    <td>
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            {% if d.image %}
+                                <img src="{{ d.image.url }}" class="doc-avatar" alt="{{ d.name }}">
+                            {% else %}
+                                <div class="doc-avatar-placeholder">{{ d.name|slice:":1"|upper }}</div>
+                            {% endif %}
+                            <div>
+                                <p class="doc-name">Dr. {{ d.name }}</p>
+                                <p class="doc-email">{{ d.email }}</p>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Specialization -->
+                    <td>
+                        <span class="spec-badge">
+                            <i class="bi bi-activity"></i>
+                            {{ d.specialization }}
+                        </span>
+                    </td>
+
+                    <!-- Contact -->
+                    <td>
+                        <div class="contact-line">
+                            <i class="bi bi-telephone-fill"></i>
+                            {{ d.phone }}
+                        </div>
+                        <div class="contact-line">
+                            <i class="bi bi-envelope-fill"></i>
+                            {{ d.email }}
+                        </div>
+                    </td>
+
+                    <!-- Experience -->
+                    <td>
+                        <span class="exp-badge">
+                            <i class="bi bi-star-fill" style="font-size:10px;"></i>
+                            {{ d.experience }} yrs
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td>
+                        <div style="display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap;">
+                            <a href="{% url 'edit_doctor' d.id %}" class="action-btn action-btn-edit">
+                                <i class="bi bi-pencil-square"></i> Edit
+                            </a>
+                            <a href="{% url 'delete_doctor' d.id %}" class="action-btn action-btn-delete"
+                               onclick="return confirm('Remove Dr. {{ d.name }} from records?')">
+                                <i class="bi bi-trash3-fill"></i> Delete
+                            </a>
+                        </div>
+                    </td>
+
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <div class="empty-icon">👨‍⚕️</div>
+                            <p class="empty-title">No doctors on record yet</p>
+                            <p class="empty-sub">Add your first doctor to get started.</p>
+                            <a href="{% url 'add_doctor' %}" class="btn-hms btn-hms-primary" style="margin-top:12px;">
+                                <i class="bi bi-plus-circle-fill"></i> Add Doctor
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+(function () {
+    const input      = document.getElementById('doctorSearch');
+    const rows       = document.querySelectorAll('#doctorTable tbody tr');
+    const countBadge = document.getElementById('visibleCount');
+
+    input.addEventListener('input', function () {
+        const q = this.value.toLowerCase().trim();
+        let visible = 0;
+
+        rows.forEach(function (row) {
+            const match = row.innerText.toLowerCase().includes(q);
+            row.style.display = match ? '' : 'none';
+            if (match) visible++;
+        });
+
+        if (countBadge) countBadge.textContent = visible;
+    });
+})();
+</script>
+{% endblock %}

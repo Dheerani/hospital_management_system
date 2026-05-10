@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-7">
+
+            <!-- CARD -->
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+
+                <!-- HEADER -->
+                <div class="bg-warning text-dark text-center py-4">
+                    <h4 class="mb-0">✏️ Edit Profile</h4>
+                    <small>Update your personal information</small>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <!-- PROFILE IMAGE PREVIEW -->
+                    <div class="text-center mb-4">
+
+                        {% if profile.image %}
+                            <img src="{{ profile.image.url }}"
+                                 class="rounded-circle shadow border border-3"
+                                 width="120" height="120"
+                                 style="object-fit: cover;">
+                        {% else %}
+                            <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center mx-auto shadow"
+                                 style="width:120px; height:120px;">
+                                No Image
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                    <!-- FORM -->
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="row g-3">
+
+                            <!-- USERNAME -->
+                            <div class="col-md-6">
+                                <label class="form-label">Username</label>
+                                <input type="text" name="username"
+                                       value="{{ user.username }}"
+                                       class="form-control shadow-sm">
+                            </div>
+
+                            <!-- EMAIL -->
+                            <div class="col-md-6">
+                                <label class="form-label">Email</label>
+                                <input type="email" name="email"
+                                       value="{{ user.email }}"
+                                       class="form-control shadow-sm">
+                            </div>
+
+                            <!-- FIRST NAME -->
+                            <div class="col-md-6">
+                                <label class="form-label">First Name</label>
+                                <input type="text" name="first_name"
+                                       value="{{ user.first_name }}"
+                                       class="form-control shadow-sm">
+                            </div>
+
+                            <!-- LAST NAME -->
+                            <div class="col-md-6">
+                                <label class="form-label">Last Name</label>
+                                <input type="text" name="last_name"
+                                       value="{{ user.last_name }}"
+                                       class="form-control shadow-sm">
+                            </div>
+
+                            <!-- IMAGE UPLOAD -->
+                            <div class="col-12">
+                                <label class="form-label">Profile Image</label>
+                                <input type="file" name="image"
+                                       class="form-control shadow-sm">
+                            </div>
+
+                        </div>
+
+                        <!-- BUTTON -->
+                        <button type="submit"
+                                class="btn btn-success w-100 mt-4 rounded-pill shadow-sm">
+                            💾 Save Changes
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
